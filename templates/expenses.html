@@ -1,0 +1,45 @@
+{% extends 'layout.html' %}{% block content %}
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="card p-3">
+      <h5 class="h6">Add Expense</h5>
+      <form method="post">
+        {{ form.csrf_token }}
+        <div class="mb-2">{{ form.account_id.label }} {{ form.account_id(class='form-select') }}</div>
+        <div class="mb-2">{{ form.category.label }} {{ form.category(class='form-select') }}</div>
+        <div class="mb-2">{{ form.amount.label }} {{ form.amount(class='form-control') }}</div>
+        <div class="mb-2">{{ form.date.label }} {{ form.date(class='form-control') }}</div>
+        <div class="mb-2">{{ form.note.label }} {{ form.note(class='form-control') }}</div>
+        {{ form.submit(class='btn btn-primary') }}
+      </form>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card p-3">
+      <h5 class="h6">Recent Expenses</h5>
+      <div class="d-flex gap-2 mb-2">
+        <form class="d-flex gap-2" method="get">
+          <select class="form-select form-select-sm" name="account">
+            <option value="">All accounts</option>
+            {% for a in accounts %}<option value="{{a.id}}">{{a.name}}</option>{% endfor %}
+          </select>
+          <select class="form-select form-select-sm" name="category">
+            <option value="">All categories</option>
+            {% for c in ['Food','Transport','Rent','Shopping','Bills','Other'] %}<option value="{{c}}">{{c}}</option>{% endfor %}
+          </select>
+          <button class="btn btn-sm btn-outline-secondary">Filter</button>
+        </form>
+        <a class="btn btn-sm btn-outline-primary ms-auto" href="/export.csv">Export CSV</a>
+      </div>
+      <table class="table table-sm">
+        <thead><tr><th>Date</th><th>Account</th><th>Category</th><th>Amount</th><th>Note</th></tr></thead>
+        <tbody>
+          {% for i in items %}
+          <tr><td>{{ i.date }}</td><td>{{ i.account.name }}</td><td>{{ i.category }}</td><td>£{{ '%.2f'|format(i.amount) }}</td><td>{{ i.note }}</td></tr>
+          {% else %}<tr><td colspan="5" class="text-muted">No expenses yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

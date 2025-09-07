@@ -1,0 +1,29 @@
+{% extends 'layout.html' %}{% block content %}
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="card p-3">
+      <h5 class="h6">New Budget</h5>
+      <form method="post">
+        {{ form.csrf_token }}
+        <div class="mb-2">{{ form.month.label }} {{ form.month(class='form-control', placeholder='YYYY-MM') }}</div>
+        <div class="mb-2">{{ form.category.label }} {{ form.category(class='form-select') }}</div>
+        <div class="mb-2">{{ form.monthly_limit.label }} {{ form.monthly_limit(class='form-control') }}</div>
+        {{ form.submit(class='btn btn-primary') }}
+      </form>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card p-3">
+      <h5 class="h6">Budgets</h5>
+      <table class="table table-sm">
+        <thead><tr><th>Month</th><th>Category</th><th>Limit (£)</th></tr></thead>
+        <tbody>
+        {% for b in items %}
+          <tr><td>{{ b.month }}</td><td>{{ b.category }}</td><td>{{ '%.2f'|format(b.monthly_limit) }}</td></tr>
+        {% else %}<tr><td colspan="3" class="text-muted">No budgets yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

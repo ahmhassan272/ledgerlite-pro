@@ -1,0 +1,40 @@
+{% extends 'layout.html' %}{% block content %}
+<div class="row g-3">
+  <div class="col-md-4"><div class="kpi"><div class="text-muted small">Total (last 60)</div><div class="value">£{{ '%.2f'|format(total) }}</div></div></div>
+  <div class="col-md-4"><div class="kpi"><div class="text-muted small">Accounts</div><div class="value">{{ accounts|length }}</div></div></div>
+  <div class="col-md-4"><div class="kpi"><div class="text-muted small">Month</div><div class="value">{{ month }}</div></div></div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-md-5"><div class="card p-3"><h5 class="h6">By Category</h5><canvas id="byCat"></canvas></div></div>
+  <div class="col-md-7"><div class="card p-3"><h5 class="h6">Monthly Trend</h5><canvas id="trend"></canvas></div></div>
+</div>
+
+{% if budgets %}
+<div class="card p-3 mt-3">
+  <h5 class="h6">Budgets ({{ month }})</h5>
+  <div class="row g-2">
+    {% for b in budgets %}
+    <div class="col-md-4">
+      <div class="p-3 border rounded-3">
+        <div class="d-flex justify-content-between"><strong>{{ b.category }}</strong><span class="badge text-bg-light">Limit £{{ '%.0f'|format(b.monthly_limit) }}</span></div>
+        <div class="small text-muted">Spent £{{ '%.0f'|format(spent_by_cat.get(b.category,0)) }}</div>
+        {% set pct = (spent_by_cat.get(b.category,0) / b.monthly_limit * 100) | round(0) if b.monthly_limit>0 else 0 %}
+        <div class="progress mt-2" role="progressbar" aria-valuenow="{{pct}}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar {% if pct>90 %}bg-danger{% elif pct>70 %}bg-warning{% else %}bg-success{% endif %}" style="width: {{pct}}%">{{pct}}%</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<script>
+const labels = {{ labels|tojson }};
+const values = {{ values|tojson }};
+const trend = {{ trend|tojson }};
+new Chart(document.getElementById('byCat'), {type:'doughnut', data:{labels:labels, datasets:[{label:'Spend', data:values}]}});
+new Chart(document.getElementById('trend'), {type:'line', data:{labels:trend.map(t=>t[0]), datasets:[{label:'Monthly Spend', data:trend.map(t=>t[1])}]}});
+</script>
+{% endblock %}

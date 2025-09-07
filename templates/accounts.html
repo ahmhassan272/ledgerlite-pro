@@ -1,0 +1,25 @@
+{% extends 'layout.html' %}{% block content %}
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="card p-3">
+      <h5 class="h6">New Account</h5>
+      <form method="post">
+        {{ form.csrf_token }}
+        <div class="mb-2">{{ form.name.label }} {{ form.name(class='form-control') }}</div>
+        <div class="mb-2">{{ form.currency.label }} {{ form.currency(class='form-select') }}</div>
+        {{ form.submit(class='btn btn-primary') }}
+      </form>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card p-3">
+      <h5 class="h6">Your Accounts</h5>
+      <ul class="list-group list-group-flush">
+        {% for a in items %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">{{ a.name }}<span class="badge text-bg-primary">{{ a.currency }}</span></li>
+        {% else %}<li class="list-group-item text-muted">No accounts yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
